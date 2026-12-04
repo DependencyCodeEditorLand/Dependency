@@ -1,95 +1,109 @@
 #!/usr/bin/env bash
-# pre-commit - keep every submodule gitlink pinned to its remote default-branch tip.
+# pre-commit - record submodule gitlink movement while `.gitmodules` keeps
+# `ignore = all`.
 #
-# Why this exists: an auto-committer "save" can record a gitlink to a commit
-# that exists only locally and was never pushed (a phantom - GitHub refuses to
-# serve it: "upload-pack: not our ref"); the pin goes stale because
-# `ignore = all` hides gitlink drift and no later commit touches the path.
-# This hook makes the bump automatic AND safe:
+# Why this exists: `ignore = all` hides gitlink drift from `git status` and
+# swallows it in `git add`, so a pointer only moves when you move it. This hook
+# puts the resulting update into the commit without removing that marker.
 #
-#   * fetch-first  - the pin is taken from the remote tip (origin/<default-branch>
-#                    resolved via `ls-remote --symref`), so a commit that is not
-#                    on the remote can never be recorded again.
-#   * submodule working trees are never touched (no checkout, no reset, no
-#                    update) - local content stays where it is.
-#   * `ignore = all` is respected: the gitlink is staged with
-#                    `git update-index --cacheinfo` (plain `git add` is swallowed).
-#   * graceful degradation - offline or a busy index just leaves the gitlink
-#                    unchanged and prints a warning; the next commit converges.
+# Two failure modes are guarded:
+#
+#   * phantom pins - a gitlink pointing at a commit that exists only locally.
+#     GitHub refuses to serve it and the parent push aborts with
+#     "The following submodule paths contain changes that can not be found on
+#     any remote". So a pin is only taken from a sha that `ls-remote` can see.
+#   * default-branch pins - submodules here often sit on `Integration`, not the
+#     upstream default branch. Pinning the default branch would silently point
+#     the parent at unmodified upstream code. So the pin follows the submodule's
+#     CURRENT branch when that branch exists on the remote.
+#
+# Pin resolution, in order:
+#   1. HEAD, when HEAD is exactly the remote tip of the current branch
+#   2. the remote tip of the current branch, with a warning (local commits exist)
+#   3. the remote tip of the default branch
+#
+# `env -u GIT_DIR ...` is required: git exports GIT_DIR to hooks, and without
+# clearing it every `git -C <submodule>` call resolves to the PARENT repo.
+#
+# Bypass for one commit:  SKIP_SUBMODULE_SYNC=1 git commit ...
 set -u
 
-# Hooks can be invoked with cwd anywhere; always operate from the repo root.
 cd "$(git rev-parse --show-toplevel)" || exit 0
+[ -f .gitmodules ] || exit 0
+[ "${SKIP_SUBMODULE_SYNC:-0}" = "1" ] && exit 0
 
-# Branch guard: refuse commits on a detached HEAD (dangling-commit source).
 if ! git symbolic-ref -q HEAD >/dev/null 2>&1; then
-  echo "pre-commit: refusing commit on detached HEAD" >&2
-  exit 1
+	echo "pre-commit: refusing commit on detached HEAD" >&2
+	exit 1
 fi
 
-gitmodules="$(git rev-parse --show-toplevel)/.gitmodules"
-[ -f "$gitmodules" ] || exit 0
+sub() {
+	env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE git -C "$1" "${@:2}"
+}
 
-bump_gitlink() {
-  p="$1"
-  u="$2"
-  if [ ! -d "$p/.git" ] && [ ! -f "$p/.git" ]; then
-    echo "pre-commit: $p: not initialized, skipping" >&2
-    return 0
-  fi
-  head_sha="$(git -C "$p" rev-parse --verify -q HEAD 2>/dev/null)" || {
-    echo "pre-commit: $p: no HEAD, skipping" >&2
-    return 0
-  }
-  rurl="$(git -C "$p" remote get-url origin 2>/dev/null)" || rurl="$u"
-  branch="$(git -C "$p" ls-remote --symref "$rurl" HEAD 2>/dev/null | head -1 | awk '{print $2}')"
-  branch="${branch#refs/heads/}"
-  if [ -z "$branch" ]; then
-    echo "pre-commit: $p: cannot resolve default branch, gitlink unchanged" >&2
-    return 0
-  fi
-  if ! git -C "$p" fetch --quiet "$rurl" "$branch" 2>/dev/null; then
-    echo "pre-commit: $p: fetch failed, gitlink unchanged" >&2
-    return 0
-  fi
-  tip="$(git -C "$p" rev-parse --verify -q FETCH_HEAD 2>/dev/null)" || return 0
-  old="$(git ls-files -s -- "$p" 2>/dev/null | awk '{print $2}')"
-  [ "$old" = "$tip" ] && return 0
-  if [ "$head_sha" != "$tip" ]; then
-    echo "pre-commit: $p: working tree at $head_sha (not the remote tip) - pinning $tip; push local commits to have them referenced" >&2
-  fi
-  if git update-index --cacheinfo "160000,$tip,$p" 2>/dev/null; then
-    echo "pre-commit: $p: gitlink $old -> $tip" >&2
-  else
-    echo "pre-commit: $p: index busy (external committer?), gitlink unchanged this run" >&2
-  fi
+pin() {
+	p="$1"
+	u="$2"
+	[ -e "$p/.git" ] || {
+		echo "pre-commit: $p: not initialised, skipping" >&2
+		return 0
+	}
+	head=$(sub "$p" rev-parse --verify -q HEAD 2>/dev/null) || return 0
+	cur=$(sub "$p" rev-parse --abbrev-ref HEAD 2>/dev/null) || cur=""
+	rurl=$(sub "$p" remote get-url Source 2>/dev/null) || rurl="$u"
+	lsr=$(sub "$p" ls-remote --symref --heads "$rurl" 2>/dev/null) || {
+		echo "pre-commit: $p: ls-remote failed, gitlink unchanged" >&2
+		return 0
+	}
+	def=$(printf '%s\n' "$lsr" | awk '/^ref: /{sub("refs/heads/", "", $2); print $2; exit}')
+	remote_cur=$(printf '%s\n' "$lsr" | awk -v b="refs/heads/$cur" '$2 == b {print $1; exit}')
+
+	tip=""
+	if [ -n "$remote_cur" ] && [ "$remote_cur" = "$head" ]; then
+		tip="$head"
+	elif [ -n "$remote_cur" ]; then
+		tip="$remote_cur"
+		echo "pre-commit: $p: $cur has local commits not on the remote - pinning the remote tip ${tip%"${tip#????????}"}" >&2
+	elif [ -n "$def" ]; then
+		tip=$(printf '%s\n' "$lsr" | awk -v b="refs/heads/$def" '$2 == b {print $1; exit}')
+	fi
+
+	[ -n "$tip" ] || {
+		echo "pre-commit: $p: cannot resolve a remote tip, gitlink unchanged" >&2
+		return 0
+	}
+	old=$(git ls-files -s -- "$p" 2>/dev/null | awk '{print $2}')
+	[ "$old" = "$tip" ] && return 0
+	if git update-index --cacheinfo "160000,$tip,$p" 2>/dev/null; then
+		echo "pre-commit: $p: gitlink ${old%"${old#????????}"} -> ${tip%"${tip#????????}"}" >&2
+	else
+		echo "pre-commit: $p: index busy, gitlink unchanged" >&2
+	fi
 }
 
 name=""
 path=""
 url=""
 while IFS= read -r line || [ -n "$line" ]; do
-  case "$line" in
-    '[submodule '*)
-      name="${line#\[submodule \"}"
-      name="${name%\"\]}"
-      path=""
-      url=""
-      ;;
-    'path = '*)
-      path="${line#path = }"
-      path="$(printf '%s' "$path" | tr -d '\r')"
-      ;;
-    'url = '*)
-      url="${line#url = }"
-      url="$(printf '%s' "$url" | tr -d '\r')"
-      ;;
-  esac
-  if [ -n "$path" ] && [ -n "$url" ]; then
-    bump_gitlink "$path" "$url"
-    path=""
-    url=""
-  fi
-done < "$gitmodules"
+	case "$line" in
+	'[submodule '*)
+		path=""
+		url=""
+		;;
+	'path = '*)
+		path="${line#path = }"
+		path=$(printf '%s' "$path" | tr -d '\r')
+		;;
+	'url = '*)
+		url="${line#url = }"
+		url=$(printf '%s' "$url" | tr -d '\r')
+		;;
+	esac
+	if [ -n "$path" ] && [ -n "$url" ]; then
+		pin "$path" "$url"
+		path=""
+		url=""
+	fi
+done <.gitmodules
 
 exit 0
