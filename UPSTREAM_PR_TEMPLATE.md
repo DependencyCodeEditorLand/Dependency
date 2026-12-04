@@ -20,8 +20,8 @@ feat(request): expose request body and method in on_request callback
 
 ## Motivation
 
-The `on_request` callback currently receives a read-only `Request` with only
-the URL. This makes it impossible to implement proxy routes, webhooks, or
+The `on_request` callback currently receives a read-only `Request` with only the
+URL. This makes it impossible to implement proxy routes, webhooks, or
 request-body-dependent middleware without forking the plugin.
 
 ## Changes
@@ -29,14 +29,15 @@ request-body-dependent middleware without forking the plugin.
 - [ ] Extended `Request` with `body()` and `method()` accessors
 - [ ] Extended `Response` with `set_status()`, `set_body()`, `set_handled()`
 - [ ] `on_request` fires BEFORE asset lookup (was: after)
-- [ ] When `response.handled == true`, skip asset resolution and return custom response
+- [ ] When `response.handled == true`, skip asset resolution and return custom
+      response
 - [ ] All existing behavior preserved when `handled == false` (default)
 
 ## Breaking Changes
 
 None. The `on_request` callback signature is unchanged:
-`Fn(&Request, &mut Response)`. New methods are additive. Default `handled = false`
-preserves existing asset-serving behavior.
+`Fn(&Request, &mut Response)`. New methods are additive. Default
+`handled = false` preserves existing asset-serving behavior.
 
 ## Use Cases
 
@@ -69,8 +70,8 @@ preserves existing asset-serving behavior.
 
 ## Local Patches vs Upstream
 
-| Crate | Local Path | Upstream Repo | Patch Status |
-|-------|-----------|---------------|-------------|
+| Crate                  | Local Path                                         | Upstream Repo                | Patch Status              |
+| ---------------------- | -------------------------------------------------- | ---------------------------- | ------------------------- |
 | tauri-plugin-localhost | `Dependency/Tauri/Dependency/TauriPluginLocalhost` | tauri-apps/plugins-workspace | `on_request` body/handled |
 
 ### Adding a New Patch
@@ -86,10 +87,10 @@ preserves existing asset-serving behavior.
 
 ### Future Upstream Candidates
 
-| Crate | Enhancement | Priority |
-|-------|------------|----------|
-| tauri-plugin-localhost | Streaming response body (SSE, WebSocket upgrade) | Medium |
-| tauri-plugin-localhost | Memory-mapped asset serving (zero-copy) | Low |
-| tauri | Deno sidecar runtime (replace Node.js Cocoon) | High |
-| tauri | Custom protocol handler with request body access | Medium |
-| tiny_http | Connection keep-alive pool for proxy routes | Low |
+| Crate                  | Enhancement                                      | Priority |
+| ---------------------- | ------------------------------------------------ | -------- |
+| tauri-plugin-localhost | Streaming response body (SSE, WebSocket upgrade) | Medium   |
+| tauri-plugin-localhost | Memory-mapped asset serving (zero-copy)          | Low      |
+| tauri                  | Deno sidecar runtime (replace Node.js Cocoon)    | High     |
+| tauri                  | Custom protocol handler with request body access | Medium   |
+| tiny_http              | Connection keep-alive pool for proxy routes      | Low      |
