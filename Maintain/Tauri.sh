@@ -40,7 +40,7 @@
 # is already at upstream. Better to soldier through and let the user
 # re-run for the small set that actually failed.
 
-Current=$(\cd -- "$(\dirname -- "${BASH_SOURCE[0]}")" &> /dev/null && \pwd)
+Current=$(\cd -- "$(\dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && \pwd)
 
 DRY_RUN=false
 if [ "${1:-}" = "--dry-run" ]; then

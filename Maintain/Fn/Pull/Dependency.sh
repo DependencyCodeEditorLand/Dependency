@@ -2,7 +2,7 @@
 
 \pwd
 
-Current=$(\cd -- "$(\dirname -- "$0")" > /dev/null 2>&1 && \pwd)
+Current=$(\cd -- "$(\dirname -- "$0")" >/dev/null 2>&1 && \pwd)
 
 # shellcheck disable=SC1091
 . "$Current/../Cache.sh"
@@ -12,7 +12,7 @@ Fn
 git fetch Parent --no-tags
 
 # shellcheck disable=SC2154
-if git merge --ff-only "Parent/$BranchParent" 2> /dev/null; then
+if git merge --ff-only "Parent/$BranchParent" 2>/dev/null; then
 	\echo "[ff] fast-forwarded to Parent/$BranchParent"
 else
 	# Fast-forward not possible (local patches exist). Merge without committing
@@ -31,13 +31,13 @@ else
 		_base=$(\basename "$_conflict")
 		case "$_base" in
 		Cargo.lock | pnpm-lock.yaml | yarn.lock | package-lock.json | bun.lockb)
-			git rm -f "$_conflict" 2> /dev/null
+			git rm -f "$_conflict" 2>/dev/null
 			\echo "[auto-resolve] removed $_conflict (keep our deletion)"
 			;;
 		*)
 			case "$_conflict" in
 			node_modules/*)
-				git rm -rf "$_conflict" 2> /dev/null
+				git rm -rf "$_conflict" 2>/dev/null
 				\echo "[auto-resolve] removed $_conflict (keep our deletion)"
 				;;
 			*)
@@ -48,9 +48,9 @@ else
 		esac
 	done
 
-	Remaining=$(git diff --name-only --diff-filter=U 2> /dev/null)
+	Remaining=$(git diff --name-only --diff-filter=U 2>/dev/null)
 	if [ -z "$Remaining" ]; then
-		Staged=$(git diff --cached --name-only 2> /dev/null | \wc -l | \tr -d ' ')
+		Staged=$(git diff --cached --name-only 2>/dev/null | \wc -l | \tr -d ' ')
 		\echo "[merged] $Staged files staged (not committed)"
 	else
 		\echo "[warn] merge has unresolved conflicts - check: git diff --name-only --diff-filter=U"

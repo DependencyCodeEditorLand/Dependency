@@ -9,7 +9,7 @@ if ! command -v git >/dev/null 2>&1; then
 	exit 0
 fi
 
-Current=$(\cd -- "$(\dirname -- "$0")" > /dev/null 2>&1 && \pwd)
+Current=$(\cd -- "$(\dirname -- "$0")" >/dev/null 2>&1 && \pwd)
 
 # shellcheck disable=SC1091
 . "$Current/../Cache.sh"
@@ -17,7 +17,7 @@ Current=$(\cd -- "$(\dirname -- "$0")" > /dev/null 2>&1 && \pwd)
 Fn
 
 Remote() {
-	git remote get-url "$1" 2> /dev/null || git remote get-url origin 2> /dev/null
+	git remote get-url "$1" 2>/dev/null || git remote get-url origin 2>/dev/null
 }
 
 # Remove a remote only when it actually exists; a failed removal is warned
@@ -49,7 +49,7 @@ git remote set-url Source "$Source"
 
 # gh is optional: an absent or unauthenticated CLI must not fail the setup.
 if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
-	gh repo set-default "$(git remote get-url Source)" || \
+	gh repo set-default "$(git remote get-url Source)" ||
 		echo "[Remote] WARN: gh repo set-default failed - continuing." >&2
 else
 	echo "[Remote] WARN: gh CLI unavailable or unauthenticated - skipping default-repo selection." >&2

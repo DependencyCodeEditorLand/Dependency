@@ -2,7 +2,7 @@
 
 \pwd
 
-Current=$(\cd -- "$(\dirname -- "$0")" > /dev/null 2>&1 && \pwd)
+Current=$(\cd -- "$(\dirname -- "$0")" >/dev/null 2>&1 && \pwd)
 
 # shellcheck disable=SC1091
 . "$Current/../Cache.sh"
@@ -41,7 +41,7 @@ jq -S --tab ".keywords += [ \"codeeditorland\", \"land\", \"playform\"] | . * {
 	\"devDependencies\": {
 		\"@playform/build\": \"$(jq -r '.devDependencies["@playform/build"]' "$Package")\"
 	}
-}" package.json >| package.json.tmp
+}" package.json >|package.json.tmp
 
 \mv package.json.tmp package.json
 

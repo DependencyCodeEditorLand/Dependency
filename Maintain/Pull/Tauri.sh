@@ -31,8 +31,8 @@
 #
 #===============================================================================
 
-Current=$(\cd -- "$(\dirname -- "${BASH_SOURCE[0]}")" > /dev/null 2>&1 && \pwd)
-Base=$(\cd -- "$Current/../.." > /dev/null 2>&1 && \pwd)
+Current=$(\cd -- "$(\dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && \pwd)
+Base=$(\cd -- "$Current/../.." >/dev/null 2>&1 && \pwd)
 
 DRY_RUN=false
 if [ "${1:-}" = "--dry-run" ]; then
@@ -57,7 +57,7 @@ if [ "$DRY_RUN" = true ]; then
 	\echo "  2. git merge --ff-only Parent/<branch>  [or --no-commit --no-ff -X theirs]"
 	\echo ""
 	for Repo in $REPOS; do
-		Branch=$(git -C "$Base/Dependency/$Repo" config --get Parent.Branch 2> /dev/null || \echo "?")
+		Branch=$(git -C "$Base/Dependency/$Repo" config --get Parent.Branch 2>/dev/null || \echo "?")
 		\echo "  $Repo  →  Parent/$Branch"
 	done
 	\exit 0
@@ -74,7 +74,7 @@ for Repo in $REPOS; do
 	(
 		\cd "$RepoPath" || \exit 1
 
-		Branch=$(git config --get Parent.Branch 2> /dev/null)
+		Branch=$(git config --get Parent.Branch 2>/dev/null)
 		if [ -z "$Branch" ]; then
 			\echo "[skip] $Repo - Parent.Branch not configured; run Configure/Dependency.sh first"
 			\exit 0
@@ -84,7 +84,7 @@ for Repo in $REPOS; do
 		\echo "[$Repo] fetching Parent/$Branch …"
 		git fetch Parent --no-tags --quiet
 
-		if git merge --ff-only "Parent/$Branch" 2> /dev/null; then
+		if git merge --ff-only "Parent/$Branch" 2>/dev/null; then
 			\echo "[$Repo] fast-forwarded to Parent/$Branch"
 		else
 			\echo "[$Repo] merging Parent/$Branch --no-commit -X theirs …"

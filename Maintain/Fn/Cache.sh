@@ -85,8 +85,8 @@ Fn() {
 		BranchParent=$(git config --get Parent.Branch)
 
 		if [ -z "$BranchParent" ] || [ "$BranchParent" = "$Null" ]; then
-			if [ -n "$OwnerParent" ] && [ "$OwnerParent" != "$Null" ] \
-				&& [ -n "$NameParent" ] && [ "$NameParent" != "$Null" ]; then
+			if [ -n "$OwnerParent" ] && [ "$OwnerParent" != "$Null" ] &&
+				[ -n "$NameParent" ] && [ "$NameParent" != "$Null" ]; then
 				\echo "Attempting to fetch default branch for parent $OwnerParent/$NameParent..."
 				# An absent gh CLI must degrade to an empty value (handled
 				# below) rather than a "command not found" error.
