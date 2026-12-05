@@ -1,23 +1,21 @@
-#!/usr/bin/env bash
-# post-commit - sync submodule working trees to the gitlinks that pre-commit
-# just pinned, so `git submodule status` never shows '+'.
-#
-# pre-commit pins every gitlink to the remote default-branch tip (fetch-first,
-# never a local-only commit). If the local checkout lags behind that tip,
-# `git submodule status` shows '+' until the checkout catches up. This hook
-# closes the loop: after the commit lands, update each submodule to the remote
-# tip with --merge (merges into the submodule's current branch - local commits
-# are preserved; a dirty working tree refuses the merge and is left untouched,
-# no content is ever lost).
-#
-# Graceful: failures (offline, busy submodule) print a warning and exit 0 -
-# the next checkout/merge/commit converges.
+#!/usr/bin/env sh
+# Verify that every submodule working tree is at the gitlink the commit
+# recorded. Never move one: `git submodule update` detaches an initialised
+# checkout, and the policy is one branch per repository.
 set -u
 
 cd "$(git rev-parse --show-toplevel)" || exit 0
 
-if ! git submodule update --init --remote --recursive --merge 2>/dev/null; then
-  echo "post-commit: submodule update failed (offline or dirty submodule?) - checkouts left as-is, next commit/checkout will converge" >&2
-fi
+[ -f .gitmodules ] || exit 0
+
+[ -n "$(git rev-parse --show-superproject-working-tree 2>/dev/null)" ] && exit 0
+
+Drift=$(git submodule status --recursive 2>/dev/null | grep '^+' || :)
+
+[ -n "$Drift" ] || exit 0
+
+printf '%s\n' "$Drift" >&2
+
+echo "post-commit: submodule(s) above are not at the committed gitlink - push the submodule and commit again (or SKIP_SUBMODULE_SYNC=1)" >&2
 
 exit 0
