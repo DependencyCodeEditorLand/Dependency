@@ -32,3 +32,18 @@ done <<-EOF
 EOF
 
 \wait
+
+# `.gitmodules` is the Maintain crate's file, not this loop's.
+#
+# `git submodule add` writes keys unindented, adds no `ignore` line, and leaves
+# whatever shape the installed git produces. The crate has one canonical
+# rendering - `Repository Modules` - so the file this loop just changed is handed
+# straight back to the owner of that format. Without this, a tree built here and a
+# tree repaired by `Maintain` disagree about the same committed file.
+Maintain="$Current/../../../Element/Maintain/Target/release/Maintain"
+
+if [ -x "$Maintain" ]; then
+	( \cd "$Current/../.." && "$Maintain" Repository Modules ) || \exit 1
+else
+	\printf '%s\n' "Maintain is not built: .gitmodules was left as git wrote it" >&2
+fi
