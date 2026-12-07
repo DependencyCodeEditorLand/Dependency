@@ -18,11 +18,6 @@ path = Rolldown
 url = ssh://git@github.com/DependencyCodeEditorLand/DependencyRolldown.git
 ignore = all
 
-[submodule "SWC"]
-path = SWC
-url = ssh://git@github.com/DependencyCodeEditorLand/DependencySWC.git
-ignore = all
-
 [submodule "Tauri"]
 path = Tauri
 url = ssh://git@github.com/DependencyCodeEditorLand/DependencyTauri.git
