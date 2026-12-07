@@ -1,8 +1,3 @@
-[submodule "Biome"]
-path = Biome
-url = ssh://git@github.com/DependencyCodeEditorLand/DependencyBiome.git
-ignore = all
-
 [submodule "Microsoft"]
 path = Microsoft
 url = ssh://git@github.com/DependencyCodeEditorLand/DependencyMicrosoft.git
@@ -21,9 +16,4 @@ ignore = all
 [submodule "Tauri"]
 path = Tauri
 url = ssh://git@github.com/DependencyCodeEditorLand/DependencyTauri.git
-ignore = all
-
-[submodule "Vercel"]
-path = Vercel
-url = ssh://git@github.com/CodeEditorLand/DependencyVercel.git
 ignore = all
