@@ -1,19 +1,19 @@
 [submodule "Microsoft"]
-path = Microsoft
-url = ssh://git@github.com/DependencyCodeEditorLand/DependencyMicrosoft.git
-ignore = all
-
-[submodule "OXC"]
-path = OXC
-url = ssh://git@github.com/DependencyCodeEditorLand/DependencyOXC.git
-ignore = all
-
-[submodule "Rolldown"]
-path = Rolldown
-url = ssh://git@github.com/DependencyCodeEditorLand/DependencyRolldown.git
-ignore = all
+	path = Microsoft
+	url = ssh://git@github.com/DependencyCodeEditorLand/DependencyMicrosoft.git
+	ignore = all
 
 [submodule "Tauri"]
-path = Tauri
-url = ssh://git@github.com/DependencyCodeEditorLand/DependencyTauri.git
-ignore = all
+	path = Tauri
+	url = ssh://git@github.com/DependencyCodeEditorLand/DependencyTauri.git
+	ignore = all
+
+[submodule "OXC"]
+	path = OXC
+	url = ssh://git@github.com/DependencyCodeEditorLand/OXC.git
+	ignore = all
+
+[submodule "Rolldown"]
+	path = Rolldown
+	url = ssh://git@github.com/DependencyCodeEditorLand/Rolldown.git
+	ignore = all
