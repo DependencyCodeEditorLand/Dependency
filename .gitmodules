@@ -11,6 +11,9 @@
 [submodule "OXC"]
 	path = OXC
 	url = ssh://git@github.com/DependencyCodeEditorLand/DependencyOXC.git
+	ignore = all
+
 [submodule "Rolldown"]
 	path = Rolldown
 	url = ssh://git@github.com/DependencyCodeEditorLand/DependencyRolldown.git
+	ignore = all
