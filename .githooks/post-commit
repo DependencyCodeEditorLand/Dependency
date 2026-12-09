@@ -16,8 +16,7 @@ Drift=$(git submodule status --recursive 2>/dev/null | grep '^+' || :)
 
 [ -n "$Drift" ] || exit 0
 
-printf '%s
-' "$Drift" >&2
+printf '%s\n' "$Drift" >&2
 
 echo "post-commit: submodule(s) above are not at the committed gitlink - push the submodule and commit again (or SKIP_SUBMODULE_SYNC=1)" >&2
 
