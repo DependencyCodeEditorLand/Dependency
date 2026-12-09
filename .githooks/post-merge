@@ -18,6 +18,7 @@ git submodule update --init --recursive || :
 
 Branch="${MAINTAIN_SUBMODULE_BRANCH:-Current}"
 
+# shellcheck disable=SC2016
 Branch="$Branch" git submodule foreach --recursive '
 	if git symbolic-ref -q HEAD >/dev/null 2>&1; then
 		exit 0
