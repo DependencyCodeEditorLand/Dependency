@@ -1,2 +1,1 @@
 # Hooks are extensionless executables; a CRLF checkout breaks the shebang.
-.githooks/* text eol=lf
