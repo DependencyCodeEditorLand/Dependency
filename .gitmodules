@@ -1,23 +1,23 @@
 [submodule "Microsoft"]
 	path = Microsoft
 	url = ssh://git@github.com/DependencyCodeEditorLand/DependencyMicrosoft.git
-	branch = Current
 	ignore = all
+	branch = Current
 
 [submodule "Tauri"]
 	path = Tauri
 	url = ssh://git@github.com/DependencyCodeEditorLand/DependencyTauri.git
-	branch = Current
 	ignore = all
+	branch = Current
 
 [submodule "OXC"]
 	path = OXC
 	url = ssh://git@github.com/DependencyCodeEditorLand/DependencyOXC.git
-	branch = Current
 	ignore = all
+	branch = Current
 
 [submodule "Rolldown"]
 	path = Rolldown
 	url = ssh://git@github.com/DependencyCodeEditorLand/DependencyRolldown.git
-	branch = Current
 	ignore = all
+	branch = Current
