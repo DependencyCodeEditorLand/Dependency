@@ -21,3 +21,7 @@
 	url = ssh://git@github.com/DependencyCodeEditorLand/DependencyRolldown.git
 	ignore = all
 	branch = Current
+[submodule "Development"]
+	path = Development
+	url = ssh://git@github.com/DependencyCodeEditorLand/DependencyDevelopment.git
+	branch = Current
