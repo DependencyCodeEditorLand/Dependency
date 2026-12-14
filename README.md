@@ -226,7 +226,6 @@
 			</a>
 		</td>
 		<td valign="top" colspan="2">
-		</td>
 	</tr>
 </table>
 
