@@ -1,1 +1,6 @@
+# Every blob in this repository is LF. Pin the checkout EOL so a machine with
+# core.autocrlf=true cannot hand the formatter a CRLF file it rewrites into a
+# stat-only "modified" state.
+* text=auto eol=lf
+
 # Hooks are extensionless executables; a CRLF checkout breaks the shebang.
