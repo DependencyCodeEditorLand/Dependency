@@ -1,7 +1,7 @@
 # Upstream PR Template
 
 Use this template when submitting PRs to upstream dependencies we patch locally.
-Keep changes minimal, backward-compatible, and generic — no Land-specific code.
+Keep changes minimal, backward-compatible, and generic - no Land-specific code.
 
 ---
 
@@ -41,10 +41,10 @@ None. The `on_request` callback signature is unchanged:
 
 ## Use Cases
 
-1. **OTLP/telemetry proxy** — forward `/v1/traces` to a local collector
-2. **Health check endpoint** — respond to `/healthz` without a static asset
-3. **API proxy** — forward `/api/*` to a backend during development
-4. **CORS preflight** — handle OPTIONS requests with custom headers
+1. **OTLP/telemetry proxy** - forward `/v1/traces` to a local collector
+2. **Health check endpoint** - respond to `/healthz` without a static asset
+3. **API proxy** - forward `/api/*` to a backend during development
+4. **CORS preflight** - handle OPTIONS requests with custom headers
 
 ## Test Plan
 
@@ -59,12 +59,12 @@ None. The `on_request` callback signature is unchanged:
 
 ## Checklist Before Submitting
 
-1. **Diff is minimal** — only the generic capability, no project-specific code
-2. **No new dependencies** — raw std or existing crate APIs only
-3. **Backward compatible** — all new fields have defaults, no signature changes
-4. **Tests pass** — `cargo test -p <crate>` with no regressions
-5. **Formatting** — `cargo fmt` with upstream's rustfmt config
-6. **Documentation** — doc comments on all new public API surface
+1. **Diff is minimal** - only the generic capability, no project-specific code
+2. **No new dependencies** - raw std or existing crate APIs only
+3. **Backward compatible** - all new fields have defaults, no signature changes
+4. **Tests pass** - `cargo test -p <crate>` with no regressions
+5. **Formatting** - `cargo fmt` with upstream's rustfmt config
+6. **Documentation** - doc comments on all new public API surface
 
 ---
 
